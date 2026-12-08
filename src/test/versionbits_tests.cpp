@@ -452,6 +452,8 @@ BOOST_FIXTURE_TEST_CASE(blockscriptflags, RegTestingSetup)
     BOOST_CHECK_EQUAL(ChainstateManager::GetAllConsensusScriptFlags(regtest->GetConsensus()).as_int(), CONSENSUS_SCRIPT_VERIFY_FLAGS.as_int());
     auto omegaregtest{CreateChainParams(*m_node.args, ChainType::OMEGAREGTEST)};
     BOOST_CHECK_EQUAL(ChainstateManager::GetAllConsensusScriptFlags(omegaregtest->GetConsensus()).as_int(), CONSENSUS_SCRIPT_VERIFY_FLAGS.as_int());
+    auto omegatestnet{CreateChainParams(*m_node.args, ChainType::OMEGATESTNET)};
+    BOOST_CHECK_EQUAL(ChainstateManager::GetAllConsensusScriptFlags(omegatestnet->GetConsensus()).as_int(), CONSENSUS_SCRIPT_VERIFY_FLAGS.as_int());
 
     // Check stored value is consistent
     ChainstateManager& chainman = *m_node.chainman;
@@ -471,7 +473,7 @@ BOOST_FIXTURE_TEST_CASE(versionbits_computeblockversion, BlockVersionTest)
 
     // check that any deployment on any chain can conceivably reach both
     // ACTIVE and FAILED states in roughly the way we expect
-    for (const auto& chain_type: {ChainType::MAIN, ChainType::TESTNET, ChainType::TESTNET4, ChainType::SIGNET, ChainType::REGTEST, ChainType::OMEGAREGTEST}) {
+    for (const auto& chain_type: {ChainType::MAIN, ChainType::TESTNET, ChainType::TESTNET4, ChainType::SIGNET, ChainType::REGTEST, ChainType::OMEGAREGTEST, ChainType::OMEGATESTNET}) {
         const auto chainParams = CreateChainParams(*m_node.args, chain_type);
         uint32_t chain_all_vbits{0};
         for (int i = 0; i < (int)Consensus::MAX_VERSION_BITS_DEPLOYMENTS; ++i) {

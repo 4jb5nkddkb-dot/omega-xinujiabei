@@ -87,6 +87,7 @@ MAGIC_BYTES = {
     "mainnet": b"\xf9\xbe\xb4\xd9",
     "testnet4": b"\x1c\x16\x3f\x28",
     "regtest": b"\xfa\xbf\xb5\xda",
+    "omegatestnet": b"\x4f\x4d\x54\x4e",
     "signet": b"\x0a\x03\xcf\x40",
 }
 

@@ -305,6 +305,28 @@ BOOST_AUTO_TEST_CASE(ChainParams_OMEGAREGTEST_sanity)
     BOOST_CHECK_EQUAL(params->GetConsensus().hashGenesisBlock.GetHex(), "06d1c6f2c1be50b5543e504c855f028c926632f64a676507fadef07d14f96c96");
 }
 
+BOOST_AUTO_TEST_CASE(ChainParams_OMEGATESTNET_sanity)
+{
+    sanity_check_chainparams(*m_node.args, ChainType::OMEGATESTNET);
+    const auto params = CChainParams::OmegaTestNet();
+    const auto& consensus = params->GetConsensus();
+    BOOST_CHECK_EQUAL(params->GetChainTypeString(), "omegatestnet");
+    BOOST_CHECK_EQUAL(params->GetDefaultPort(), 38444);
+    BOOST_CHECK_EQUAL(params->Bech32HRP(), "ot");
+    BOOST_CHECK(params->DNSSeeds().empty());
+    BOOST_CHECK(params->FixedSeeds().empty());
+    BOOST_CHECK(params->GetAvailableSnapshotHeights().empty());
+    BOOST_CHECK_EQUAL(consensus.nPowTargetSpacing, 10 * 60);
+    BOOST_CHECK_EQUAL(consensus.nPowTargetTimespan, 14 * 24 * 60 * 60);
+    BOOST_CHECK_EQUAL(consensus.nSubsidyHalvingInterval, 210000);
+    BOOST_CHECK(consensus.fPowAllowMinDifficultyBlocks);
+    BOOST_CHECK(consensus.enforce_BIP94);
+    BOOST_CHECK(!consensus.fPowNoRetargeting);
+    BOOST_CHECK_EQUAL(consensus.hashGenesisBlock.GetHex(), "00000016f35f684fdb111376675e9d026f80c681536f1472508663bc6f141f8f");
+    BOOST_CHECK(params->MessageStart() != CChainParams::OmegaRegTest()->MessageStart());
+    BOOST_CHECK(GetNetworkForMagic(params->MessageStart()) == ChainType::OMEGATESTNET);
+    BOOST_CHECK(ChainTypeFromString("omegatestnet") == ChainType::OMEGATESTNET);
+}
 BOOST_AUTO_TEST_CASE(ChainParams_SIGNET_sanity)
 {
     sanity_check_chainparams(*m_node.args, ChainType::SIGNET);
