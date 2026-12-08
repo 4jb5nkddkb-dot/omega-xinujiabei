@@ -121,6 +121,9 @@ static std::string DummyAddress(const CChainParams &params)
     case ChainType::REGTEST:
         addr = "bcrt1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tqsr2427";
         break;
+    case ChainType::OMEGAREGTEST:
+        addr = "omrt1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqsmd52n";
+        break;
     } // no default case, so the compiler can warn about missing cases
     assert(!addr.empty());
 

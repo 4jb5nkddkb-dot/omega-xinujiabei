@@ -289,6 +289,22 @@ BOOST_AUTO_TEST_CASE(ChainParams_TESTNET4_sanity)
     sanity_check_chainparams(*m_node.args, ChainType::TESTNET4);
 }
 
+BOOST_AUTO_TEST_CASE(ChainParams_OMEGAREGTEST_sanity)
+{
+    sanity_check_chainparams(*m_node.args, ChainType::OMEGAREGTEST);
+    const auto params = CChainParams::OmegaRegTest();
+    BOOST_CHECK_EQUAL(params->GetChainTypeString(), "omegaregtest");
+    BOOST_CHECK_EQUAL(params->GetDefaultPort(), 28444);
+    BOOST_CHECK_EQUAL(params->Bech32HRP(), "omrt");
+    BOOST_CHECK(params->DNSSeeds().empty());
+    BOOST_CHECK(params->FixedSeeds().empty());
+    BOOST_CHECK(params->GetAvailableSnapshotHeights().empty());
+    BOOST_CHECK(params->MessageStart() != CChainParams::RegTest()->MessageStart());
+    BOOST_CHECK(GetNetworkForMagic(params->MessageStart()) == ChainType::OMEGAREGTEST);
+    BOOST_CHECK(ChainTypeFromString("omegaregtest") == ChainType::OMEGAREGTEST);
+    BOOST_CHECK_EQUAL(params->GetConsensus().hashGenesisBlock.GetHex(), "06d1c6f2c1be50b5543e504c855f028c926632f64a676507fadef07d14f96c96");
+}
+
 BOOST_AUTO_TEST_CASE(ChainParams_SIGNET_sanity)
 {
     sanity_check_chainparams(*m_node.args, ChainType::SIGNET);

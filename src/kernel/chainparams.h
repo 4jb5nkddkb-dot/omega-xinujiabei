@@ -170,6 +170,8 @@ public:
 
     static std::unique_ptr<const CChainParams> RegTest(const RegTestOptions& options);
     static std::unique_ptr<const CChainParams> RegTest() { const RegTestOptions opts{}; return RegTest(opts); }
+    static std::unique_ptr<const CChainParams> OmegaRegTest(const RegTestOptions& options);
+    static std::unique_ptr<const CChainParams> OmegaRegTest() { const RegTestOptions opts{}; return OmegaRegTest(opts); }
     static std::unique_ptr<const CChainParams> SigNet(const SigNetOptions& options);
     static std::unique_ptr<const CChainParams> SigNet() { const SigNetOptions opts{}; return SigNet(opts); }
     static std::unique_ptr<const CChainParams> Main(const MainNetOptions& options);
