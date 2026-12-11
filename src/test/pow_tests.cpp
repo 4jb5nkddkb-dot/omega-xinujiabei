@@ -4,6 +4,7 @@
 
 #include <chain.h>
 #include <chainparams.h>
+#include <deploymentstatus.h>
 #include <pow.h>
 #include <test/util/random.h>
 #include <test/util/common.h>
@@ -327,6 +328,41 @@ BOOST_AUTO_TEST_CASE(ChainParams_OMEGATESTNET_sanity)
     BOOST_CHECK(GetNetworkForMagic(params->MessageStart()) == ChainType::OMEGATESTNET);
     BOOST_CHECK(ChainTypeFromString("omegatestnet") == ChainType::OMEGATESTNET);
 }
+
+BOOST_AUTO_TEST_CASE(ChainParams_OMEGA_buried_deployments)
+{
+    const auto check_genesis_activations = [](const Consensus::Params& consensus, int segwit_height) {
+        BOOST_CHECK_EQUAL(consensus.BIP34Height, 1);
+        BOOST_CHECK_EQUAL(consensus.BIP65Height, 1);
+        BOOST_CHECK_EQUAL(consensus.BIP66Height, 1);
+        BOOST_CHECK_EQUAL(consensus.CSVHeight, 1);
+        BOOST_CHECK_EQUAL(consensus.SegwitHeight, segwit_height);
+        BOOST_CHECK(consensus.BIP34Hash == uint256{});
+        BOOST_CHECK(consensus.script_flag_exceptions.empty());
+
+        CBlockIndex genesis;
+        genesis.nHeight = 0;
+        CBlockIndex first_block;
+        first_block.pprev = &genesis;
+        first_block.nHeight = 1;
+        VersionBitsCache versionbits_cache;
+        for (const auto deployment : {Consensus::DEPLOYMENT_HEIGHTINCB, Consensus::DEPLOYMENT_DERSIG,
+                                      Consensus::DEPLOYMENT_CLTV, Consensus::DEPLOYMENT_CSV}) {
+            BOOST_CHECK(!DeploymentActiveAt(genesis, consensus, deployment, versionbits_cache));
+            BOOST_CHECK(DeploymentActiveAt(first_block, consensus, deployment, versionbits_cache));
+        }
+        const bool segwit_active_at_genesis{
+            DeploymentActiveAt(genesis, consensus, Consensus::DEPLOYMENT_SEGWIT, versionbits_cache)};
+        BOOST_CHECK_EQUAL(segwit_active_at_genesis, segwit_height == 0);
+        BOOST_CHECK(DeploymentActiveAt(first_block, consensus, Consensus::DEPLOYMENT_SEGWIT, versionbits_cache));
+    };
+
+    const auto omega_regtest = CChainParams::OmegaRegTest();
+    const auto omega_testnet = CChainParams::OmegaTestNet();
+    check_genesis_activations(omega_regtest->GetConsensus(), 0);
+    check_genesis_activations(omega_testnet->GetConsensus(), 1);
+}
+
 BOOST_AUTO_TEST_CASE(ChainParams_SIGNET_sanity)
 {
     sanity_check_chainparams(*m_node.args, ChainType::SIGNET);
