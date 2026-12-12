@@ -43,6 +43,8 @@ Chain option                     | Data directory path
 `-chain=testnet4` or `-testnet4` | *path_to_datadir*`/testnet4/`
 `-chain=signet` or `-signet`     | *path_to_datadir*`/signet/`
 `-chain=regtest` or `-regtest`   | *path_to_datadir*`/regtest/`
+`-chain=omegaregtest`             | *path_to_datadir*`/omegaregtest/`
+`-chain=omegatestnet`             | *path_to_datadir*`/omegatestnet/`
 
 4. Data directories for custom signets include the message start bytes as the suffix:
 
