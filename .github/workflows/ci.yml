@@ -402,7 +402,7 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ github.repository == 'bitcoin/bitcoin' && matrix.warp-runner || matrix.fallback-runner }}
     if: ${{ vars.SKIP_BRANCH_PUSH != 'true' || github.event_name == 'pull_request' }}
-    timeout-minutes: ${{ matrix.timeout-minutes }}
+    timeout-minutes: ${{ github.repository == 'bitcoin/bitcoin' && matrix.timeout-minutes || matrix.fork-timeout-minutes || matrix.timeout-minutes }}
 
     env:
       DANGER_CI_ON_HOST_FOLDERS: 1
@@ -481,6 +481,7 @@ jobs:
             warp-runner: 'warp-ubuntu-latest-x64-16x'
             fallback-runner: 'ubuntu-latest'
             timeout-minutes: 240
+            fork-timeout-minutes: 360
             file-env: './ci/test/00_setup_env_native_fuzz.sh'
 
           - name: 'previous releases'
@@ -493,6 +494,7 @@ jobs:
             warp-runner: 'warp-ubuntu-latest-x64-8x'
             fallback-runner: 'ubuntu-latest'
             timeout-minutes: 120
+            fork-timeout-minutes: 240
             file-env: './ci/test/00_setup_env_native_alpine_musl.sh'
 
           - name: 'tidy'
