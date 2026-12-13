@@ -800,6 +800,41 @@ BOOST_AUTO_TEST_CASE(util_GetChainTypeString)
     BOOST_CHECK_THROW(test_args.GetChainTypeString(), std::runtime_error);
 }
 
+BOOST_AUTO_TEST_CASE(util_OmegaChainAliases)
+{
+    auto setup_args = [](TestArgsManager& args) {
+        args.SetupArgs({{"-chain", ArgsManager::ALLOW_ANY},
+                        {"-omegaregtest", ArgsManager::ALLOW_ANY},
+                        {"-omegatestnet", ArgsManager::ALLOW_ANY}});
+    };
+    std::string error;
+
+    const char* argv_omega_testnet[] = {"cmd", "-omegatestnet"};
+    TestArgsManager testnet_args;
+    setup_args(testnet_args);
+    BOOST_CHECK(testnet_args.ParseParameters(2, argv_omega_testnet, error));
+    BOOST_CHECK_EQUAL(testnet_args.GetChainTypeString(), "omegatestnet");
+
+    const char* argv_empty[] = {"cmd"};
+    TestArgsManager config_args;
+    setup_args(config_args);
+    BOOST_CHECK(config_args.ParseParameters(1, argv_empty, error));
+    config_args.ReadConfigString("omegatestnet=1");
+    BOOST_CHECK_EQUAL(config_args.GetChainTypeString(), "omegatestnet");
+
+    const char* argv_omega_regtest[] = {"cmd", "-omegaregtest"};
+    TestArgsManager regtest_args;
+    setup_args(regtest_args);
+    BOOST_CHECK(regtest_args.ParseParameters(2, argv_omega_regtest, error));
+    BOOST_CHECK_EQUAL(regtest_args.GetChainTypeString(), "omegaregtest");
+
+    const char* argv_conflict[] = {"cmd", "-chain=omegatestnet", "-omegatestnet"};
+    TestArgsManager conflict_args;
+    setup_args(conflict_args);
+    BOOST_CHECK(conflict_args.ParseParameters(3, argv_conflict, error));
+    BOOST_CHECK_THROW(conflict_args.GetChainTypeString(), std::runtime_error);
+}
+
 // Test different ways settings can be merged, and verify results. This test can
 // be used to confirm that updates to settings code don't change behavior
 // unintentionally.
@@ -841,8 +876,8 @@ struct ArgsMergeTestingSetup : public BasicTestingSetup {
             ForEachNoDup(conf_actions, SET, SECTION_NEGATE, [&] {
                 for (bool soft_set : {false, true}) {
                     for (bool force_set : {false, true}) {
-                        for (const std::string& section : {ChainTypeToString(ChainType::MAIN), ChainTypeToString(ChainType::TESTNET), ChainTypeToString(ChainType::TESTNET4), ChainTypeToString(ChainType::SIGNET)}) {
-                            for (const std::string& network : {ChainTypeToString(ChainType::MAIN), ChainTypeToString(ChainType::TESTNET), ChainTypeToString(ChainType::TESTNET4), ChainTypeToString(ChainType::SIGNET)}) {
+                        for (const std::string& section : {ChainTypeToString(ChainType::MAIN), ChainTypeToString(ChainType::TESTNET), ChainTypeToString(ChainType::TESTNET4), ChainTypeToString(ChainType::SIGNET), ChainTypeToString(ChainType::OMEGAREGTEST), ChainTypeToString(ChainType::OMEGATESTNET)}) {
+                            for (const std::string& network : {ChainTypeToString(ChainType::MAIN), ChainTypeToString(ChainType::TESTNET), ChainTypeToString(ChainType::TESTNET4), ChainTypeToString(ChainType::SIGNET), ChainTypeToString(ChainType::OMEGAREGTEST), ChainTypeToString(ChainType::OMEGATESTNET)}) {
                                 for (bool net_specific : {false, true}) {
                                     fn(arg_actions, conf_actions, soft_set, force_set, section, network, net_specific);
                                 }
@@ -996,7 +1031,7 @@ BOOST_FIXTURE_TEST_CASE(util_ArgsMerge, ArgsMergeTestingSetup)
     // Results file is formatted like:
     //
     //   <input> || <IsArgSet/IsArgNegated/GetArg output> | <GetArgs output> | <GetUnsuitableSectionOnlyArgs output>
-    BOOST_CHECK_EQUAL(out_sha_hex, "f1ee5ab094cc43d16a6086fa7f2c10389e0f99902616b31bbf29189972ad1473");
+    BOOST_CHECK_EQUAL(out_sha_hex, "38316568bb65d3eb2992b4cf29c85b4fe88a3636188c7f4a887fbb09b4469587");
 }
 
 // Similar test as above, but for ArgsManager::GetChainTypeString function.
@@ -1098,7 +1133,7 @@ BOOST_FIXTURE_TEST_CASE(util_ChainMerge, ChainMergeTestingSetup)
     // Results file is formatted like:
     //
     //   <input> || <output>
-    BOOST_CHECK_EQUAL(out_sha_hex, "c0e33aab0c74e040ddcee9edad59e8148d8e1cacb3cccd9ea1a1f485cb6bad21");
+    BOOST_CHECK_EQUAL(out_sha_hex, "94a1f79a90b16e1554be27ad75658ae34e5908fbaf9648644f93ec73338af6a0");
 }
 
 BOOST_AUTO_TEST_CASE(util_ReadWriteSettings)

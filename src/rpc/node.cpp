@@ -51,7 +51,7 @@ static RPCMethod setmocktime()
 {
     return RPCMethod{
         "setmocktime",
-        "Set the local time to given timestamp (-regtest only)\n",
+        "Set the local time to given timestamp (-regtest or -chain=omegaregtest only)\n",
         {
             {"timestamp", RPCArg::Type::NUM, RPCArg::Optional::NO, UNIX_EPOCH_TIME + "\n"
              "Pass 0 to go back to using the system time."},
@@ -61,7 +61,7 @@ static RPCMethod setmocktime()
         [](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
 {
     if (!Params().IsMockableChain()) {
-        throw std::runtime_error("setmocktime is for regression testing (-regtest mode) only");
+        throw std::runtime_error("setmocktime is for regression testing (-regtest or -chain=omegaregtest mode) only");
     }
 
     // For now, don't change mocktime if we're in the middle of validation, as
@@ -94,7 +94,7 @@ static RPCMethod mockscheduler()
 {
     return RPCMethod{
         "mockscheduler",
-        "Bump the scheduler into the future (-regtest only)\n",
+        "Bump the scheduler into the future (-regtest or -chain=omegaregtest only)\n",
         {
             {"delta_time", RPCArg::Type::NUM, RPCArg::Optional::NO, "Number of seconds to forward the scheduler into the future." },
         },
@@ -103,7 +103,7 @@ static RPCMethod mockscheduler()
         [](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
 {
     if (!Params().IsMockableChain()) {
-        throw std::runtime_error("mockscheduler is for regression testing (-regtest mode) only");
+        throw std::runtime_error("mockscheduler is for regression testing (-regtest or -chain=omegaregtest mode) only");
     }
 
     int64_t delta_seconds = request.params[0].getInt<int64_t>();

@@ -1,13 +1,12 @@
 Omega (西牛加贝)
 ================
 
-This repository is a Bitcoin Core source-tree snapshot intended as a starting point for Omega, a new chain targeting Bitcoin-compatible consensus rules. Omega-specific genesis and network parameters have not yet been implemented, so this is not a ready-to-run Omega network. The upstream source layout, license, and copyright notices are retained. See [Omega consensus notes](doc/omega-consensus.md).
+This repository is a Bitcoin Core source-tree snapshot for developing Omega (西牛加贝), a new chain targeting Bitcoin-compatible consensus rules. It includes isolated `omegaregtest` and an unseeded `omegatestnet` development profile; Omega mainnet parameters and production readiness are not implemented. The test network requires manually specified peers and has no claim to economic security. The upstream source layout, license, and copyright notices are retained. See [Omega consensus notes](doc/omega-consensus.md).
 
 ---
 
 Bitcoin Core integration/staging tree
 =====================================
-
 https://bitcoincore.org
 
 For an immediately usable, binary version of the Bitcoin Core software, see

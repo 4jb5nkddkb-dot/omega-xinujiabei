@@ -686,6 +686,45 @@ public:
     }
 };
 
+/**
+ * Omega's isolated regression network. It reuses Bitcoin Core's regtest
+ * consensus mechanics, but has its own genesis and network identity.
+ */
+class COmegaRegTestParams final : public CRegTestParams
+{
+public:
+    explicit COmegaRegTestParams(const RegTestOptions& opts) : CRegTestParams(opts)
+    {
+        m_chain_type = ChainType::OMEGAREGTEST;
+        pchMessageStart[0] = 0xb2;
+        pchMessageStart[1] = 0xf1;
+        pchMessageStart[2] = 0x9f;
+        pchMessageStart[3] = 0xaa;
+        nDefaultPort = 28444;
+
+        // No Omega-operated discovery nodes exist yet; do not inherit Bitcoin seeds or snapshots.
+        vSeeds.clear();
+        vFixedSeeds.clear();
+        m_assumeutxo_data.clear();
+        chainTxData = ChainTxData{.nTime = 0, .tx_count = 0, .dTxRate = 0.001};
+
+        const char* omega_genesis_msg = "Omega (Xinujiabei) isolated regression network genesis";
+        const CScript omega_genesis_script = CScript() << OP_RETURN << "4f4d454741"_hex;
+        genesis = CreateGenesisBlock(omega_genesis_msg, omega_genesis_script, 1'700'000'000, 3, 0x207fffff, 1, 50 * COIN);
+        consensus.hashGenesisBlock = genesis.GetHash();
+        assert(consensus.hashGenesisBlock == uint256{"06d1c6f2c1be50b5543e504c855f028c926632f64a676507fadef07d14f96c96"});
+        assert(genesis.hashMerkleRoot == uint256{"d2c187628a9ae7f4381fc16b278902ae48d163b4e628be1c09566e85b39f8609"});
+
+        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1, 55);
+        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1, 117);
+        base58Prefixes[SECRET_KEY] = std::vector<unsigned char>(1, 183);
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x35, 0x91, 0xCF};
+        base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x35, 0x8B, 0x94};
+        bech32_hrp = "omrt";
+        silent_payments_hrp = "somrt";
+    }
+};
+
 std::unique_ptr<const CChainParams> CChainParams::SigNet(const SigNetOptions& options)
 {
     return std::make_unique<const SigNetParams>(options);
@@ -696,6 +735,57 @@ std::unique_ptr<const CChainParams> CChainParams::RegTest(const RegTestOptions& 
     return std::make_unique<const CRegTestParams>(options);
 }
 
+std::unique_ptr<const CChainParams> CChainParams::OmegaRegTest(const RegTestOptions& options)
+{
+    return std::make_unique<const COmegaRegTestParams>(options);
+}
+
+/**
+ * Omega's public test network. This follows Bitcoin Testnet4's consensus mechanics,
+ * while using a distinct genesis, address encoding, and network identity. Discovery
+ * is intentionally disabled until Omega-operated seed infrastructure exists.
+ */
+class COmegaTestNetParams final : public CTestNet4Params
+{
+public:
+    explicit COmegaTestNetParams(const TestNetOptions& opts) : CTestNet4Params(opts)
+    {
+        m_chain_type = ChainType::OMEGATESTNET;
+        consensus.nMinimumChainWork = uint256{};
+        consensus.defaultAssumeValid = uint256{};
+        // Ease the testnet proof-of-work limit so a fresh, independently mined
+        // genesis can be reproduced without inheriting Bitcoin's chain history.
+        consensus.powLimit = uint256{"000000ffff000000000000000000000000000000000000000000000000000000"};
+        pchMessageStart = {0x4f, 0x4d, 0x54, 0x4e}; // "OMTN"
+        nDefaultPort = 38444;
+        vSeeds.clear();
+        vFixedSeeds.clear();
+        m_assumeutxo_data.clear();
+        m_assumed_blockchain_size = 0;
+        m_assumed_chain_state_size = 0;
+        chainTxData = ChainTxData{.nTime = 0, .tx_count = 0, .dTxRate = 0};
+
+        const char* omega_testnet_genesis_msg = "Omega (Xinujiabei) public test network genesis";
+        const CScript omega_testnet_genesis_script = CScript() << OP_RETURN << "4f4d45474154455354"_hex;
+        genesis = CreateGenesisBlock(omega_testnet_genesis_msg, omega_testnet_genesis_script,
+                                     1'796'763'600, 9'822'668, 0x1e00ffff, 1, 50 * COIN);
+        consensus.hashGenesisBlock = genesis.GetHash();
+        assert(consensus.hashGenesisBlock == uint256{"00000016f35f684fdb111376675e9d026f80c681536f1472508663bc6f141f8f"});
+        assert(genesis.hashMerkleRoot == uint256{"2fc40b64697d31aca6578231620deedad85b80debbdffd4b8232ef2cc70f83b2"});
+
+        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1, 73);
+        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1, 75);
+        base58Prefixes[SECRET_KEY] = std::vector<unsigned char>(1, 201);
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x35, 0x97, 0xCF};
+        base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x35, 0x93, 0x94};
+        bech32_hrp = "ot";
+        silent_payments_hrp = "sot";
+    }
+};
+std::unique_ptr<const CChainParams> CChainParams::OmegaTestNet(const TestNetOptions& options)
+{
+    return std::make_unique<const COmegaTestNetParams>(options);
+}
 std::unique_ptr<const CChainParams> CChainParams::Main(const MainNetOptions& options)
 {
     return std::make_unique<const CMainParams>(options);
@@ -728,6 +818,8 @@ std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
     const auto testnet_msg = CChainParams::TestNet()->MessageStart();
     const auto testnet4_msg = CChainParams::TestNet4()->MessageStart();
     const auto regtest_msg = CChainParams::RegTest()->MessageStart();
+    const auto omegaregtest_msg = CChainParams::OmegaRegTest()->MessageStart();
+    const auto omegatestnet_msg = CChainParams::OmegaTestNet()->MessageStart();
     const auto signet_msg = CChainParams::SigNet()->MessageStart();
 
     if (std::ranges::equal(message, mainnet_msg)) {
@@ -738,6 +830,10 @@ std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
         return ChainType::TESTNET4;
     } else if (std::ranges::equal(message, regtest_msg)) {
         return ChainType::REGTEST;
+    } else if (std::ranges::equal(message, omegaregtest_msg)) {
+        return ChainType::OMEGAREGTEST;
+    } else if (std::ranges::equal(message, omegatestnet_msg)) {
+        return ChainType::OMEGATESTNET;
     } else if (std::ranges::equal(message, signet_msg)) {
         return ChainType::SIGNET;
     }
